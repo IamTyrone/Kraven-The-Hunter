@@ -1,61 +1,44 @@
-/* eslint-disable no-undef */
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       colors: {
-        kraven: {
-          50: "#eefbf3",
-          100: "#d5f6e0",
-          200: "#aeecc6",
-          300: "#79dca5",
-          400: "#42c680",
-          500: "#1aab64",
-          600: "#0d8a50",
-          700: "#0a6e42",
-          800: "#0a5736",
-          900: "#09472d",
-          950: "#04281a",
+        ink: {
+          DEFAULT: "#090c0a",
+          900: "#0d120f",
+          800: "#121a15",
+          700: "#1b261f",
+          600: "#27352c",
         },
-        dark: {
-          50: "#f6f6f6",
-          100: "#e7e7e7",
-          200: "#d1d1d1",
-          300: "#b0b0b0",
-          400: "#888888",
-          500: "#6d6d6d",
-          600: "#5d5d5d",
-          700: "#4f4f4f",
-          800: "#454545",
-          900: "#1a1a2e",
-          950: "#0f0f1a",
+        bone: {
+          DEFAULT: "#dce8df",
+          dim: "#93a898",
+          mute: "#6d8174",
         },
+        phos: {
+          DEFAULT: "#5cf58f",
+          deep: "#1f7a44",
+          wash: "#0f2a19",
+        },
+        amber: { DEFAULT: "#ffb547", wash: "#2a1e0a" },
+        blood: { DEFAULT: "#ff5a52", wash: "#2c0f0d" },
+        cyan: { DEFAULT: "#6fd6ff" },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "Fira Code", "monospace"],
-      },
-      animation: {
-        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "scan-line": "scanLine 2s ease-in-out infinite",
-        glow: "glow 2s ease-in-out infinite alternate",
+        sans: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
       },
       keyframes: {
-        scanLine: {
-          "0%, 100%": { transform: "translateY(-100%)" },
-          "50%": { transform: "translateY(100%)" },
+        blink: { "0%,49%": { opacity: 1 }, "50%,100%": { opacity: 0 } },
+        sweep: {
+          "0%": { transform: "translateY(-100%)" },
+          "100%": { transform: "translateY(100%)" },
         },
-        glow: {
-          "0%": {
-            boxShadow:
-              "0 0 5px rgba(26, 171, 100, 0.2), 0 0 10px rgba(26, 171, 100, 0.1)",
-          },
-          "100%": {
-            boxShadow:
-              "0 0 20px rgba(26, 171, 100, 0.4), 0 0 40px rgba(26, 171, 100, 0.2)",
-          },
-        },
+      },
+      animation: {
+        blink: "blink 1s steps(1) infinite",
+        sweep: "sweep 1.4s cubic-bezier(0.16,1,0.3,1) infinite",
       },
     },
   },

@@ -1,234 +1,112 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-  ShieldAlert,
-  ShieldCheck,
-  ShieldX,
-  ScanSearch,
-  Flag,
-  ExternalLink,
-  Info,
-} from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { FeatureReadout, Legend, UrlStrip } from "./Dissector";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.08, duration: 0.5 },
-  }),
+const SOURCES = {
+  ml_model: "the model",
+  community_report: "a community report",
+  shopping_list: "the shopping list",
+  validation: "validation",
 };
 
-function getSeverityConfig(category) {
+function tone(category) {
   if (category === "Benign") {
     return {
-      severity: "Safe",
-      severityBadge: "badge-safe",
-      icon: ShieldCheck,
-      iconColor: "text-kraven-400",
-      iconBg: "bg-kraven-500/10 border-kraven-500/20",
-      headerGradient: "from-kraven-500/10",
-      title: "URL Appears Safe",
-      description:
-        "Our ML model did not detect any malicious patterns in this URL. However, always exercise caution.",
-      accentBorder: "border-kraven-500/30",
+      word: "benign",
+      band: "bg-phos text-ink",
+      bar: "bg-ink",
+      line: "Nothing in the string looks like the phishing URLs it was trained on. That’s not a guarantee the page is safe.",
     };
   }
-
   if (category === "Shopping") {
     return {
-      severity: "Low",
-      severityBadge: "badge-warning",
-      icon: ShieldAlert,
-      iconColor: "text-amber-400",
-      iconBg: "bg-amber-500/10 border-amber-500/20",
-      headerGradient: "from-amber-500/10",
-      title: "Shopping Site Detected",
-      description:
-        "This URL has been identified as a shopping website. Shopping sites are flagged for additional scrutiny.",
-      accentBorder: "border-amber-500/30",
+      word: "shopping",
+      band: "bg-amber text-ink",
+      bar: "bg-ink",
+      line: "On the shopping list, so it’s flagged for a second look rather than called malicious.",
     };
   }
-
   return {
-    severity: "High",
-    severityBadge: "badge-danger",
-    icon: ShieldX,
-    iconColor: "text-red-400",
-    iconBg: "bg-red-500/10 border-red-500/20",
-    headerGradient: "from-red-500/10",
-    title: "Threat Detected",
-    description:
-      "This URL has been flagged as potentially dangerous. We strongly recommend you do not visit this website.",
-    accentBorder: "border-red-500/30",
+    word: category.toLowerCase(),
+    band: "bg-blood text-ink",
+    bar: "bg-ink",
+    line: "Don’t open it. If you already have, don’t type a password into it.",
   };
-}
-
-function formatSource(source) {
-  const map = {
-    ml_model: "ML Model",
-    community_report: "Community Report",
-    shopping_list: "Shopping List",
-    validation: "Validation",
-  };
-  return map[source] || source;
 }
 
 export default function Warning() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-
-  const category = searchParams.get("category") || "Unknown";
-  const scannedUrl = searchParams.get("url");
-  const confidence = parseFloat(searchParams.get("confidence")) || 0;
-  const source = searchParams.get("source") || "ml_model";
-  const config = getSeverityConfig(category);
-  const Icon = config.icon;
-
-  const confidencePercent = `${Math.round(confidence * 100)}%`;
-  const confidenceBadge =
-    confidence >= 0.85
-      ? "badge-danger"
-      : confidence >= 0.5
-        ? "badge-warning"
-        : "badge-info";
-
-  const metrics = [
-    {
-      label: "Category",
-      value: category?.toUpperCase(),
-      icon: Info,
-    },
-    {
-      label: "Severity",
-      value: config.severity,
-      badgeClass: config.severityBadge,
-    },
-    {
-      label: "Confidence",
-      value: confidencePercent,
-      badgeClass: confidenceBadge,
-    },
-    {
-      label: "Source",
-      value: formatSource(source),
-      badgeClass: "badge-info",
-    },
-  ];
+  const [params] = useSearchParams();
+  const category = params.get("category") || "Unknown";
+  const url = params.get("url") || "";
+  const confidence = parseFloat(params.get("confidence")) || 0;
+  const source = params.get("source") || "ml_model";
+  const t = tone(category);
+  const pct = Math.round(confidence * 100);
+  const fromModel = source === "ml_model";
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        animate="visible"
-        className="w-full max-w-xl"
-      >
-        <div className={`glass-card overflow-hidden ${config.accentBorder}`}>
-          {/* Header gradient strip */}
-          <div
-            className={`h-1 bg-gradient-to-r ${config.headerGradient} to-transparent`}
-          />
-
-          <div className="p-8 sm:p-10">
-            {/* Icon + Title */}
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0}
-              className="text-center mb-8"
-            >
-              <div
-                className={`inline-flex items-center justify-center w-20 h-20 rounded-2xl ${config.iconBg} border mb-5 animate-glow`}
-              >
-                <Icon className={`w-10 h-10 ${config.iconColor}`} />
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white mb-3">
-                {config.title}
-              </h1>
-              <p className="text-dark-400 text-sm max-w-md mx-auto">
-                {config.description}
-              </p>
-            </motion.div>
-
-            {/* Scanned URL */}
-            {scannedUrl && (
-              <motion.div
-                variants={fadeUp}
-                initial="hidden"
-                animate="visible"
-                custom={1}
-                className="mb-6"
-              >
-                <div className="glass-card p-4 flex items-center gap-3">
-                  <ExternalLink className="w-4 h-4 text-dark-500 flex-shrink-0" />
-                  <span className="text-sm font-mono text-dark-300 truncate">
-                    {decodeURIComponent(scannedUrl)}
-                  </span>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Metrics */}
-            <div className="space-y-3">
-              {metrics.map(
-                ({ label, value, badgeClass, icon: MetricIcon }, i) => (
-                  <motion.div
-                    key={label}
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="visible"
-                    custom={i + 2}
-                    className="glass-card p-4 flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-3">
-                      {MetricIcon && (
-                        <MetricIcon className="w-4 h-4 text-dark-500" />
-                      )}
-                      <span className="text-sm font-medium text-dark-300 uppercase tracking-wider">
-                        {label}
-                      </span>
-                    </div>
-                    {badgeClass ? (
-                      <span className={badgeClass}>{value}</span>
-                    ) : (
-                      <span className="text-sm font-semibold text-white">
-                        {value}
-                      </span>
-                    )}
-                  </motion.div>
-                ),
-              )}
+    <div>
+      <section className={t.band}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+          <div className="lg:col-span-8">
+            <p className="font-mono text-sm opacity-75">verdict from {SOURCES[source] || source}</p>
+            <h1 className="mt-2 text-6xl sm:text-8xl font-extrabold tracking-[-0.04em] leading-[0.9] break-words">
+              {t.word}
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed opacity-85">{t.line}</p>
+          </div>
+          <div className="lg:col-span-4 font-mono">
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm opacity-75">confidence</span>
+              <span className="text-4xl font-bold tabular">{pct}%</span>
             </div>
-
-            {/* Actions */}
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={5}
-              className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3"
-            >
-              <button onClick={() => navigate("/scan")} className="btn-primary">
-                <ScanSearch className="w-4 h-4" />
-                Scan Another URL
-              </button>
-              <button
-                onClick={() =>
-                  navigate(
-                    `/report?url=${encodeURIComponent(scannedUrl || "")}&threat_category=${encodeURIComponent(category)}`,
-                  )
-                }
-                className="btn-danger"
-              >
-                <Flag className="w-4 h-4" />
-                Report This URL
-              </button>
-            </motion.div>
+            <div className="mt-3 h-2 bg-ink/20" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="confidence">
+              <div className={`h-full ${t.bar}`} style={{ width: `${pct}%` }} />
+            </div>
+            <p className="mt-3 text-xs opacity-75 leading-relaxed">
+              {fromModel
+                ? "Probability of the winning class across 100 trees."
+                : "Lists and reports are exact matches, so they always report 100%."}
+            </p>
           </div>
         </div>
-      </motion.div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <section className="lg:col-span-7 border border-ink-700 bg-ink-900" aria-label="Scanned URL">
+          <div className="flex items-center justify-between px-4 sm:px-5 h-10 border-b border-ink-700 font-mono text-[11px] text-bone-mute">
+            <span>{fromModel ? "what the model read" : "inputs (the model wasn’t consulted)"}</span>
+            <span className="tabular">{url.length} chars</span>
+          </div>
+          <div className="px-4 sm:px-5 pt-5 pb-4">
+            <UrlStrip url={url} />
+            <div className="mt-3">
+              <Legend />
+            </div>
+          </div>
+          <div className="px-4 sm:px-5 pb-5">
+            <FeatureReadout url={url} />
+          </div>
+        </section>
+
+        <aside className="lg:col-span-5 flex flex-col gap-4">
+          <h2 className="text-2xl font-bold tracking-[-0.03em]">Think it’s wrong?</h2>
+          <p className="text-bone-dim leading-relaxed">
+            A report overrides the model for this exact URL from the next scan on, and every
+            fifth report retrains it.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 mt-2">
+            <Link
+              to={`/report?${new URLSearchParams({ url, threat_category: category === "Benign" ? "" : category })}`}
+              className="btn-kill"
+            >
+              report this url
+            </Link>
+            <Link to="/scan" className="btn-line">
+              scan another
+            </Link>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
