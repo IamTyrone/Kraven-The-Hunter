@@ -1,192 +1,144 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-  Flag,
-  Mail,
-  Globe,
-  ChevronDown,
-  Loader2,
-  ArrowRight,
-  ShieldAlert,
-} from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { API_URL } from "../config";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
-const threatCategories = [
-  { value: "", label: "Select threat category" },
+// "Typo Squating" is the value the engine already stores, typo and all.
+const CATEGORIES = [
   { value: "Phishing", label: "Phishing" },
-  { value: "Typo Squating", label: "Typo Squatting" },
+  { value: "Malicious", label: "Malware or other malicious" },
+  { value: "Typo Squating", label: "Typosquatting" },
   { value: "Shopping", label: "Shopping" },
   { value: "Adult", label: "Adult" },
 ];
 
 export default function ReportingForm() {
-  const [searchParams] = useSearchParams();
-  const [isLoading, setIsLoading] = useState(false);
-  const [payload, setPayload] = useState({
+  const [params] = useSearchParams();
+  const incoming = params.get("threat_category") || "";
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(null);
+  const [form, setForm] = useState({
+    url: params.get("url") || "",
+    threat_category: CATEGORIES.some((c) => c.value === incoming) ? incoming : "",
     email: "",
-    url: searchParams.get("url") || "",
-    threat_category: searchParams.get("threat_category") || "",
   });
-  const navigate = useNavigate();
 
-  const onChange = (e) => {
-    setPayload({ ...payload, [e.target.name]: e.target.value });
-  };
+  const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const onSubmit = (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    if (!payload.email || !payload.url || !payload.threat_category) {
-      toast.error("Please fill in all fields.");
+    if (!form.url.trim() || !form.threat_category) {
+      toast.error("A URL and a category are both needed.");
       return;
     }
-    setIsLoading(true);
+    setBusy(true);
     axios
-      .post(`${API_URL}/reports`, payload)
-      .then(() => {
-        toast.success("Report submitted. Thank you for making the web safer!");
-        setTimeout(() => {
-          setPayload({ email: "", url: "", threat_category: "" });
-        }, 500);
+      .post(`${API_URL}/reports`, { ...form, url: form.url.trim() })
+      .then((r) => {
+        setSent(r.data);
+        setForm({ url: "", threat_category: "", email: "" });
       })
-      .catch(() => {
-        toast.error("An error occurred. Please try again.");
-      })
-      .finally(() => {
-        setTimeout(() => setIsLoading(false), 500);
-      });
+      .catch(() => toast.error("The engine didn’t take it. Try again in a moment."))
+      .finally(() => setBusy(false));
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        animate="visible"
-        className="w-full max-w-xl"
-      >
-        <div className="glass-card p-8 sm:p-10">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 mb-5">
-              <Flag className="w-8 h-8 text-red-400" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-3">
-              Report a Threat
-            </h1>
-            <p className="text-dark-400 text-sm max-w-sm mx-auto">
-              Help protect the community by reporting malicious URLs. Your
-              report feeds into our threat intelligence database.
-            </p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+      <div className="lg:col-span-5">
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.05]">
+          Report a link the model missed.
+        </h1>
+        <p className="mt-5 text-bone-dim leading-relaxed max-w-md">
+          A report is an exact-match override. The next scan of that URL returns your
+          category with full confidence, whatever the forest thinks.
+        </p>
+        <p className="mt-4 text-bone-dim leading-relaxed max-w-md">
+          Every fifth report also exports the lot as training rows and queues a retrain, so
+          the model learns the pattern and not just the one URL.
+        </p>
+      </div>
+
+      <div className="lg:col-span-7">
+        {sent && (
+          <div className="mb-8 border border-phos/40 bg-phos-wash px-5 py-4 font-mono text-sm text-phos" role="status">
+            report #{sent.id} logged. Scan{" "}
+            <Link to={`/scan?url=${encodeURIComponent(sent.url)}`} className="underline underline-offset-4">
+              {sent.url.length > 48 ? `${sent.url.slice(0, 48)}...` : sent.url}
+            </Link>{" "}
+            again to see it take effect.
+          </div>
+        )}
+
+        <form onSubmit={submit} className="border border-ink-700 bg-ink-900 p-5 sm:p-8 space-y-6">
+          <div>
+            <label htmlFor="r-url" className="label">url</label>
+            <input
+              id="r-url"
+              name="url"
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck="false"
+              placeholder="http://suspicious.example/verify"
+              value={form.url}
+              onChange={set}
+              className="field"
+              required
+            />
           </div>
 
-          <form onSubmit={onSubmit} className="space-y-4">
-            {/* Email */}
+          <div>
+            <label htmlFor="r-cat" className="label">category</label>
             <div className="relative">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-dark-500">
-                <Mail className="w-4 h-4" />
-              </div>
-              <input
-                type="email"
-                name="email"
-                placeholder="your@email.com"
-                value={payload.email}
-                onChange={onChange}
-                className="input-field pl-11"
-                required
-              />
-            </div>
-
-            {/* URL */}
-            <div className="relative">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-dark-500">
-                <Globe className="w-4 h-4" />
-              </div>
-              <input
-                type="text"
-                name="url"
-                placeholder="https://suspicious-site.com"
-                value={payload.url}
-                onChange={onChange}
-                className="input-field pl-11"
-                required
-              />
-            </div>
-
-            {/* Threat Category */}
-            <div className="relative">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 text-dark-500">
-                <ShieldAlert className="w-4 h-4" />
-              </div>
               <select
+                id="r-cat"
                 name="threat_category"
-                value={payload.threat_category}
-                onChange={onChange}
-                className="input-field pl-11 pr-10 appearance-none cursor-pointer"
+                value={form.threat_category}
+                onChange={set}
+                className="field appearance-none pr-10 cursor-pointer"
                 required
               >
-                {threatCategories.map(({ value, label }) => (
-                  <option
-                    key={value}
-                    value={value}
-                    className="bg-dark-900 text-gray-100"
-                  >
-                    {label}
+                <option value="" disabled>
+                  pick one
+                </option>
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
                   </option>
                 ))}
               </select>
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 text-dark-500 pointer-events-none">
-                <ChevronDown className="w-4 h-4" />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="btn-danger w-full py-4 text-base border-red-500/30"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Submitting...
-                </>
-              ) : (
-                <>
-                  <Flag className="w-5 h-5" />
-                  Submit Report
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="mt-6 pt-6 border-t border-dark-800/50">
-            <div className="flex items-start gap-3 text-xs text-dark-500">
-              <ShieldAlert className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              <p>
-                Reports are reviewed and added to our threat database. Your
-                email is used only to notify you about the status of your
-                report.
-              </p>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-bone-mute pointer-events-none" />
             </div>
           </div>
-        </div>
 
-        <div className="mt-4 text-center">
-          <button
-            onClick={() => navigate("/scan")}
-            className="inline-flex items-center gap-2 text-sm text-dark-400 hover:text-kraven-400 transition-colors"
-          >
-            Want to scan a URL instead?
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </motion.div>
+          <div>
+            <label htmlFor="r-email" className="label">
+              email <span className="text-bone-mute">(optional, stored with the report, never emailed)</span>
+            </label>
+            <input
+              id="r-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={set}
+              className="field"
+            />
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="submit" disabled={busy} className="btn-kill sm:px-8">
+              {busy ? "sending" : "submit report"}
+            </button>
+            <Link to="/scan" className="btn-line">
+              scan instead
+            </Link>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
