@@ -11,7 +11,7 @@ env:
 
 jobs:
   deploy:
-    name: Deploy to Demo Server
+    name: Deploy to dryback
     runs-on: ubuntu-latest
     environment: Demo
 
@@ -29,9 +29,18 @@ jobs:
           script: |
             set -e
 
+            # Builds share two CPUs with the other sites on dryback, whose
+            # deploys take the same lock.
+            mkdir -p ~/frontends
+            exec 9>~/frontends/.lock
+            flock -w 900 9
+
             cd ${{ env.DEPLOY_DIR }}
 
-            git pull origin main
+            # Match main exactly; a hand deploy of a branch must not leave a
+            # checkout that pull would have to merge.
+            git fetch -q origin main
+            git reset -q --hard origin/main
 
             # Use the example env file as-is
             cp .example.env .env
@@ -44,5 +53,22 @@ jobs:
               echo "No model found — running initial training..."
               docker compose exec -T engine python train.py
             fi
+
+            # The dashboard and the API must both answer: through nginx once
+            # the vhost is installed (deploy/install-root.sh), directly before.
+            HOST=kraven-the-hunter.voldermort.co.zw
+            if grep -qs "server_name $HOST;" /etc/nginx/sites-enabled/*; then
+              API="http://127.0.0.1/api/health" WEB="http://127.0.0.1/scan"
+            else
+              echo "No nginx vhost for $HOST yet; checking the containers directly"
+              API="http://127.0.0.1:8000/health" WEB="http://127.0.0.1:3600/scan"
+            fi
+            for i in $(seq 1 30); do
+              curl -fsS -m 5 -H "Host: $HOST" "$API" | grep -q '"status":"ok"' \
+                && curl -fsS -m 5 -o /dev/null -H "Host: $HOST" "$WEB" \
+                && break
+              [ "$i" = 30 ] && { echo "Kraven is not answering"; exit 1; }
+              sleep 2
+            done
 
             echo "Deployment complete."

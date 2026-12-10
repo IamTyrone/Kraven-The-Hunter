@@ -25,7 +25,7 @@ Kraven is an open-source, ML-powered threat detection platform that protects use
 | **Frontend**         | React 18, Vite, TailwindCSS, Flowbite, Framer Motion     |
 | **Extension**        | Chrome Manifest V3 (content script + popup)              |
 | **Containerisation** | Docker Compose (`python:3.11-slim`, `rabbitmq:3-alpine`) |
-| **Deployment**       | Vercel (frontend), Docker Compose (backend)              |
+| **Deployment**       | Docker Compose on dryback, behind nginx                  |
 
 ---
 
@@ -50,7 +50,7 @@ Kraven/
 │   │   ├── components/      # Scanner, Warning, ReportingForm, Landing, Navbar
 │   │   ├── config.js        # API_URL from environment
 │   │   └── App.jsx
-│   ├── vercel.json
+│   ├── Dockerfile
 │   └── package.json
 ├── extension/               # Chrome extension (Manifest V3)
 │   ├── manifest.json
@@ -59,7 +59,8 @@ Kraven/
 │   ├── navigate.js          # Content script (auto-scan on page load)
 │   ├── service-worker.js
 │   └── style.css
-├── docker-compose.yml       # engine, worker, rabbitmq services
+├── deploy/                  # nginx vhost and root setup for dryback
+├── docker-compose.yml       # engine, worker, rabbitmq, web services
 ├── .env                     # Environment variables
 └── README.md
 ```
