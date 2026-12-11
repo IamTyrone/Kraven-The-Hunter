@@ -10,7 +10,6 @@ const CATEGORIES = [
   { value: "Phishing", label: "Phishing" },
   { value: "Malicious", label: "Malware or other malicious" },
   { value: "Typo Squating", label: "Typosquatting" },
-  { value: "Shopping", label: "Shopping" },
   { value: "Adult", label: "Adult" },
 ];
 

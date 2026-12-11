@@ -111,11 +111,6 @@ const CHECKS = [
     result: "Rejected as invalid before anything else runs.",
   },
   {
-    name: "shopping_list",
-    when: "Exact match in myshopping.txt.",
-    result: "Returned as Shopping, confidence 1.0.",
-  },
-  {
     name: "community_report",
     when: "Someone has reported this exact URL.",
     result: "Their category wins, confidence 1.0.",
@@ -165,19 +160,19 @@ export default function Landing() {
       <section className="border-t border-ink-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
           <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] max-w-xl">
-            Four checks, first match wins.
+            Three checks, first match wins.
           </h2>
           <p className="mt-4 text-bone-dim max-w-2xl leading-relaxed">
             The model is the last resort, not the first. The response carries a{" "}
             <code className="font-mono text-sm text-bone">source</code> field so you can
             tell which one answered.
           </p>
-          <ol className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 border-l border-t border-ink-700">
+          <ol className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 border-l border-t border-ink-700">
             {CHECKS.map((c, i) => (
               <li key={c.name} className="border-r border-b border-ink-700 p-6 flex flex-col gap-4">
                 <div className="flex items-baseline justify-between font-mono">
                   <span className="text-phos text-sm">{c.name}</span>
-                  <span className="text-bone-mute text-xs tabular">{i + 1}/4</span>
+                  <span className="text-bone-mute text-xs tabular">{i + 1}/{CHECKS.length}</span>
                 </div>
                 <p className="text-bone font-medium">{c.when}</p>
                 <p className="text-sm text-bone-dim leading-relaxed mt-auto">{c.result}</p>

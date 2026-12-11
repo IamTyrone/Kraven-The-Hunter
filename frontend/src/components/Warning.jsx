@@ -4,7 +4,6 @@ import { FeatureReadout, Legend, UrlStrip } from "./Dissector";
 const SOURCES = {
   ml_model: "the model",
   community_report: "a community report",
-  shopping_list: "the shopping list",
   validation: "validation",
 };
 
@@ -15,14 +14,6 @@ function tone(category) {
       band: "bg-phos text-ink",
       bar: "bg-ink",
       line: "Nothing in the string looks like the phishing URLs it was trained on. That’s not a guarantee the page is safe.",
-    };
-  }
-  if (category === "Shopping") {
-    return {
-      word: "shopping",
-      band: "bg-amber text-ink",
-      bar: "bg-ink",
-      line: "On the shopping list, so it’s flagged for a second look rather than called malicious.",
     };
   }
   return {
@@ -65,7 +56,7 @@ export default function Warning() {
             <p className="mt-3 text-xs opacity-75 leading-relaxed">
               {fromModel
                 ? "Probability of the winning class across 100 trees."
-                : "Lists and reports are exact matches, so they always report 100%."}
+                : "Reports are exact matches, so they always report 100%."}
             </p>
           </div>
         </div>
