@@ -112,22 +112,6 @@ def _load_model():
 
 
 # ---------------------------------------------------------------------------
-# Shopping list cache
-# ---------------------------------------------------------------------------
-_shopping_sites: set = set()
-
-
-def _load_shopping_list():
-    global _shopping_sites
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "myshopping.txt")
-    try:
-        with open(path, "r") as f:
-            _shopping_sites = {line.strip() for line in f if line.strip()}
-    except FileNotFoundError:
-        _shopping_sites = set()
-
-
-# ---------------------------------------------------------------------------
 # Retrain tracking
 # ---------------------------------------------------------------------------
 _reports_since_retrain = 0
@@ -138,7 +122,6 @@ _reports_since_retrain = 0
 # ---------------------------------------------------------------------------
 @app.on_event("startup")
 def startup():
-    _load_shopping_list()
     if not os.path.exists(MODEL_PATH):
         logger.info("No model found at %s — running initial training...", MODEL_PATH)
         try:
@@ -174,12 +157,6 @@ async def predict_url(payload: URL, db: Session = Depends(get_db)):
     if not _valid_url(url):
         return PredictionResponse(
             status=False, category="invalid", confidence=1.0, source="validation"
-        )
-
-    # Shopping site
-    if url in _shopping_sites:
-        return PredictionResponse(
-            status=True, category="Shopping", confidence=1.0, source="shopping_list"
         )
 
     # Community report lookup

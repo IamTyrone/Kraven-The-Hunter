@@ -26,10 +26,10 @@ No page fetch, no reputation API: a RandomForest (100 trees, scikit-learn) reads
 
 ## Capabilities and Constraints
 
-- Verdict categories: `Benign`, `Malicious` (model), `Shopping` (exact match in `myshopping.txt`), any reported category (community report), `invalid` (no scheme or host).
-- Sources: `ml_model`, `community_report`, `shopping_list`, `validation`.
+- Verdict categories: `Benign`, `Malicious` (model), any reported category (community report), `invalid` (no scheme or host).
+- Sources: `ml_model`, `community_report`, `validation`.
 - Features: url_length, digit_quantity, numerical_percentage, special_character_count, special_character_percentage, has_shortening_service, url_entropy, has_ip_address, subdomain_count, path_depth, has_at_symbol, has_double_slash_redirect, domain_length, is_https. The API returns only the verdict; the dashboard recomputes the features client-side for display. They are model inputs, not per-feature attributions.
-- Report categories: Phishing, Typo Squating (API value, misspelt), Shopping, Adult.
+- Report categories: Phishing, Typo Squating (API value, misspelt), Adult.
 - Report email: the API field is required as a string but nothing reads it. Treat it as optional and never promise notifications.
 - Reports live in SQLite inside the engine container with no volume, so they do not survive a rebuild.
 

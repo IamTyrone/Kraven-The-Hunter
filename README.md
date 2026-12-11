@@ -42,7 +42,6 @@ Kraven/
 │   │   └── data/            # Malware.csv, phishing.csv datasets
 │   ├── models/              # Saved model (RandomForest.pkl)
 │   ├── utils/               # Legacy decision tree utilities
-│   ├── myshopping.txt       # Known shopping site list
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/                # React web dashboard

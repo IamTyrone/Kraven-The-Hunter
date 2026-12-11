@@ -4,7 +4,6 @@ const FRONTEND_URL = "http://localhost:5173";
 const SOURCE_LABELS = {
   ml_model: "ML Model",
   community_report: "Community Report",
-  shopping_list: "Shopping List",
   validation: "Validation",
 };
 
@@ -42,7 +41,6 @@ document.addEventListener("DOMContentLoaded", () => {
     resultCard.style.display = "block";
 
     const isSafe = data.category === "Benign";
-    const isShopping = data.category === "Shopping";
     const iconEl = document.getElementById("resultIcon");
     const titleEl = document.getElementById("resultTitle");
     const subtitleEl = document.getElementById("resultSubtitle");
@@ -53,12 +51,6 @@ document.addEventListener("DOMContentLoaded", () => {
       titleEl.textContent = "URL Appears Safe";
       subtitleEl.textContent = "No malicious patterns detected.";
       resultCard.className = "result-card result-card--safe";
-    } else if (isShopping) {
-      iconEl.className = "result-icon result-icon--warning";
-      iconEl.innerHTML = "!";
-      titleEl.textContent = "Shopping Site Detected";
-      subtitleEl.textContent = "Flagged for additional scrutiny.";
-      resultCard.className = "result-card result-card--warning";
     } else {
       iconEl.className = "result-icon result-icon--danger";
       iconEl.innerHTML = "&#10007;";

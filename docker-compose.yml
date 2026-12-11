@@ -10,7 +10,6 @@ services:
     volumes:
       - model-data:/app/models
       - ./engine/features/data:/app/features/data:ro
-      - ./engine/myshopping.txt:/app/myshopping.txt:ro
     depends_on:
       rabbitmq:
         condition: service_healthy
